@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Us. — Deep Talk Card Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">Us<span>.</span></div>
+    <div class="tagline">Deep Talk Card Game</div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main>
+
+    <div class="room-view" id="roomView">
+      <div class="game-canvas">
+      <!-- STATS BAR -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          🃏 <span class="stat-num" id="totalCount">—</span> <span>total kartu</span>
+        </div>
+        <div class="stat-item">
+          📦 <span class="stat-num" id="remainCount">—</span> <span>tersisa</span>
+        </div>
+        <div class="stat-item">
+          ✅ <span class="stat-num" id="openedCount">0</span> <span>sudah dibuka</span>
+        </div>
+      </div>
+
+    <!-- DECK AREA -->
+    <div class="deck-area">
+      <div class="deck-label" id="deckLabel">Ambil Kartu</div>
+
+      <div class="card-stack" id="cardStack" onclick="drawCard()">
+        <!-- Visual stack cards (decorative) -->
+        <div class="stack-card"></div>
+        <div class="stack-card"></div>
+        <div class="stack-card"></div>
+
+        <!-- Remaining badge -->
+        <div class="deck-count-badge" id="deckBadge">500</div>
+
+        <!-- Top card -->
+        <div class="top-card" id="topCard">
+          <div class="card-face card-back">
+            <div class="card-back-pattern">
+              <div class="card-back-logo">Us.</div>
+              <div class="card-back-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="card-back-sub">tap untuk buka</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty deck message -->
+        <div class="deck-empty-msg" id="deckEmptyMsg">
+          <div class="empty-icon">🃏</div>
+          <p>Semua kartu sudah dibuka!</p>
+          <p>Gunakan tombol kocok untuk memulai lagi.</p>
+        </div>
+
+        <!-- Stack shadow -->
+        <div class="stack-shadow"></div>
+      </div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <div class="controls-title">🎲 Kocok Kartu</div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="shuffleRemaining()">
+          <span class="btn-icon">🔀</span>
+          <span>Kocok Belum Dibuka</span>
+          <span>Acak kartu tersisa</span>
+        </button>
+        <button class="btn btn-secondary" onclick="shuffleAll()">
+          <span class="btn-icon">♻️</span>
+          <span>Kocok Semua Kartu</span>
+          <span>Reset kategori ini + acak</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY -->
+    <div class="how-section">
+      <div class="how-title">✨ Cara Bermain</div>
+      <ul class="how-list">
+        <li><span class="step-num">1</span><span>Duduk melingkar bersama teman-temanmu.</span></li>
+        <li><span class="step-num">2</span><span>Secara bergantian, tap kartu untuk mengambil 1 kartu dari tumpukan.</span></li>
+        <li><span class="step-num">3</span><span>Baca pertanyaannya keras-keras, lalu jawab dengan jujur!</span></li>
+        <li><span class="step-num">4</span><span>Kartu yang sudah dibuka tidak bisa dikembalikan ke tumpukan.</span></li>
+        <li><span class="step-num">5</span><span>"Kocok Belum Dibuka" untuk mengacak kartu yang tersisa. "Kocok Semua Kartu" untuk reset penuh.</span></li>
+      </ul>
+    </div>
+
+    <!-- OPENED CARDS HISTORY -->
+    <div class="opened-section" id="openedSection" style="display:none">
+      <div class="opened-title" id="openedToggle" data-arrow="▼" onclick="toggleOpened()">
+        🗂 Kartu yang Sudah Dibuka
+      </div>
+      <div class="opened-grid" id="openedGrid"></div>
+    </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    Us. · Deep Talk Card Game · <span id="footerTotal">500</span> Pertanyaan
+  </footer>
+</div>
+
+<!-- ACTIVE CARD OVERLAY (kartu flip) -->
+<div class="active-card-wrapper" id="activeCardWrapper" onclick="closeActiveCard(event)">
+  <div class="flip-scene">
+    <div class="flip-card" id="flipCard">
+
+      <!-- Sisi depan: punggung kartu (tap untuk membalik) -->
+      <div class="flip-face flip-cover" onclick="flipActiveCard()">
+        <div class="card-back-pattern">
+          <div class="card-back-logo">Us.</div>
+          <div class="card-back-dots"><span></span><span></span><span></span></div>
+          <div class="card-back-sub">tap untuk membalik</div>
+        </div>
+      </div>
+
+      <!-- Sisi belakang: isi pertanyaan -->
+      <div class="flip-face flip-question active-card" id="activeCard">
+        <div class="active-card-header">
+          <div class="active-card-num" id="activeCardNum">Kartu #1</div>
+          <div class="active-card-category" id="activeCardCat">Pertemanan</div>
+        </div>
+        <div class="active-card-body">
+          <div class="active-card-content">
+            <div class="active-card-question" id="activeCardQ"></div>
+            <div class="active-card-hint" id="activeCardHint"></div>
+          </div>
+        </div>
+        <div class="active-card-footer">
+          <button class="btn-close-card" onclick="closeActiveCard()">Tutup Kartu ✕</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SHUFFLE OVERLAY -->
+<div class="shuffle-overlay" id="shuffleOverlay">
+  <div class="shuffle-cards-anim">
+    <div class="shuffle-card-anim"></div>
+    <div class="shuffle-card-anim"></div>
+    <div class="shuffle-card-anim"></div>
+  </div>
+  <div class="shuffle-text">Mengocok kartu...</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONFETTI CONTAINER -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<!-- QUESTIONS DATA (satu file per kategori) -->
+<script src="questions-wordwall.js"></script>
+<script src="questions-pertemanan.js"></script>
+<script src="questions-perspektif.js"></script>
+<script src="glossary.js"></script>
+
+<!-- GAME LOGIC -->
+<script>
+  /* ==========================================
+     US. CARD GAME — CORE LOGIC
+  ========================================== */
+
+  const STORAGE_KEY = 'us_game_state_v3';
+  const OLD_STORAGE_KEY = 'us_game_state';   // versi lama (1 tumpukan)
+  const DECK_STORAGE_KEY = 'us_game_state_v2';
+
+  // Satu ruangan berisi gabungan semua pertanyaan
+  const DECKS = {
+    deepTalk: { name: 'Ruang Deep Talk', cards: [...pertemananQuestions, ...perspektifQuestions] }
+  };
+
+  // Warna label kecil di kartu
+  const CAT_CLASS = {
+    'Pertemanan': 'cat-pertemanan',
+    'Cinta & Pertemanan': 'cat-cinta',
+    'Deep Talk Friendship': 'cat-wordwall',
+    'Pengalaman Hidup': 'cat-kehidupan',
+    'Cinta & Hubungan': 'cat-cinta',
+    'Keluarga': 'cat-keluarga',
+    'Kuliah & Karir': 'cat-kuliah',
+    'Mimpi & Masa Depan': 'cat-mimpi',
+    'Kepribadian': 'cat-kepribadian',
+    'Ketakutan & Tantangan': 'cat-tantangan',
+    'Fun & Ringan': 'cat-fun',
+    'Sudut Pandang': 'cat-perspektif'
+  };
+
+  let currentDeck = 'deepTalk';
+  let roomActive = true;
+  // deck = nomor kartu yang belum dibuka, opened = nomor kartu yang sudah dibuka
+  const state = {
+    deepTalk: { deck: [], opened: [] }
+  };
+
+  const cards = () => DECKS[currentDeck].cards;
+  const cur = () => state[currentDeck];
+
+  // ---- INIT ----
+  function init() {
+    const saved = loadState();
+    if (saved) {
+      const s = saved.deck || saved.decks && saved.decks.deepTalk;
+      state.deepTalk.deck = s && Array.isArray(s.deck) ? s.deck : [];
+      state.deepTalk.opened = s && Array.isArray(s.opened) ? s.opened : [];
+    } else {
+      migrateOldState();
+    }
+    Object.keys(DECKS).forEach(k => reconcileDeck(k));
+    saveState();
+    renderUI();
+  }
+
+  // Rapikan tumpukan: buang nomor yang tidak valid, masukkan kartu baru yang belum ada
+  function reconcileDeck(k) {
+    const total = DECKS[k].cards.length;
+    const s = state[k];
+    const ok = i => Number.isInteger(i) && i >= 0 && i < total;
+    s.opened = s.opened.filter(ok);
+    const used = new Set(s.opened);
+    s.deck = s.deck.filter(i => ok(i) && !used.has(i));
+    const inDeck = new Set(s.deck);
+    let added = false;
+    for (let i = 0; i < total; i++) {
+      if (!used.has(i) && !inDeck.has(i)) { s.deck.push(i); added = true; }
+    }
+    if (added) shuffle(s.deck);
+  }
+
+  // Pindahkan progress lama ke satu ruangan gabungan
+  function migrateOldState() {
+    try {
+      const raw = localStorage.getItem(OLD_STORAGE_KEY);
+      if (!raw) return;
+      const old = JSON.parse(raw);
+      if (!old || !Array.isArray(old.openedCards)) return;
+      old.openedCards.forEach(oc => {
+        const idx = DECKS.deepTalk.cards.findIndex(c => c.q === oc.question);
+        if (idx !== -1 && !state.deepTalk.opened.includes(idx)) state.deepTalk.opened.push(idx);
+      });
+    } catch (e) {}
+  }
+
+  // ---- SHUFFLE (Fisher-Yates) ----
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  }
+
+  // ---- GANTI KATEGORI ----
+  function switchDeck(key) {
+    if (!DECKS[key]) return;
+    currentDeck = key;
+    saveState();
+    renderUI();
+    const area = document.querySelector('.deck-area');
+    area.classList.remove('deck-swap');
+    void area.offsetWidth;
+    area.classList.add('deck-swap');
+    showToast('Kategori: ' + DECKS[key].name);
+  }
+
+  function enterRoom(key) {
+    if (!DECKS[key]) return;
+    roomActive = true;
+    switchDeck(key);
+  }
+
+  function leaveRoom() {
+    roomActive = false;
+    renderUI();
+  }
+
+  // ---- DRAW CARD ----
+  function drawCard() {
+    const s = cur();
+    if (s.deck.length === 0) {
+      showToast('Semua kartu di kategori ini sudah dibuka! 🎉');
+      return;
+    }
+
+    const topCard = document.getElementById('topCard');
+    topCard.classList.add('flipping');
+    const deckAtDraw = currentDeck;
+
+    setTimeout(() => {
+      const idx = state[deckAtDraw].deck.shift();   // ambil dari depan
+      state[deckAtDraw].opened.push(idx);
+
+      saveState();
+      renderUI();
+      showActiveCard(state[deckAtDraw].opened.length, idx);
+
+      topCard.classList.remove('flipping');
+    }, 450);
+  }
+
+  // ---- SHOW ACTIVE CARD (dengan animasi flip) ----
+  let flipTimer = null;
+
+  function escapeHTML(s) {
+    return s.replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function renderHints(question) {
+    const hints = getEnglishHints(question);
+    const box = document.getElementById('activeCardHint');
+    if (!hints.length) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+    box.style.display = 'block';
+    box.innerHTML =
+      '<span class="hint-label">Arti kata Inggris</span>' +
+      hints.map(h =>
+        `<span class="hint-item"><b>${escapeHTML(h.en)}</b> = ${escapeHTML(h.id)}</span>`
+      ).join('');
+  }
+
+  function showActiveCard(num, idx) {
+    const card = cards()[idx];
+    document.getElementById('activeCardNum').textContent = `Kartu #${num}`;
+    const catBadge = document.getElementById('activeCardCat');
+    catBadge.textContent = card.c;
+    catBadge.className = 'active-card-category ' + (CAT_CLASS[card.c] || 'cat-pertemanan');
+
+    document.getElementById('activeCardQ').textContent = card.q;
+    renderHints(card.q);
+
+    // Mulai dari sisi punggung kartu, lalu balik otomatis
+    const flipCard = document.getElementById('flipCard');
+    flipCard.classList.remove('flipped');
+    clearTimeout(flipTimer);
+
+    const wrapper = document.getElementById('activeCardWrapper');
+    wrapper.classList.remove('show');
+    void wrapper.offsetWidth;            // restart animasi muncul
+    wrapper.classList.add('show');
+    document.body.style.overflow = 'hidden';
+
+    flipTimer = setTimeout(() => flipCard.classList.add('flipped'), 650);
+  }
+
+  // Tap punggung kartu = langsung balik
+  function flipActiveCard() {
+    clearTimeout(flipTimer);
+    document.getElementById('flipCard').classList.add('flipped');
+  }
+
+  // ---- CLOSE ACTIVE CARD ----
+  function closeActiveCard(event) {
+    if (event && event.target !== document.getElementById('activeCardWrapper')) return;
+    clearTimeout(flipTimer);
+    document.getElementById('activeCardWrapper').classList.remove('show');
+    document.getElementById('flipCard').classList.remove('flipped');
+    document.body.style.overflow = '';
+  }
+
+  // ---- SHUFFLE REMAINING ----
+  function shuffleRemaining() {
+    const s = cur();
+    if (s.deck.length === 0) {
+      showToast('Tidak ada kartu tersisa untuk dikocok!');
+      return;
+    }
+    const k = currentDeck;
+    showShuffleOverlay(() => {
+      shuffle(state[k].deck);
+      saveState();
+      renderUI();
+      showToast(`🔀 ${state[k].deck.length} kartu tersisa sudah dikocok!`);
+    });
+  }
+
+  // ---- SHUFFLE ALL (RESET kategori yang sedang dipilih) ----
+  function shuffleAll() {
+    const k = currentDeck;
+    showShuffleOverlay(() => {
+      state[k].deck = Array.from({ length: DECKS[k].cards.length }, (_, i) => i);
+      shuffle(state[k].deck);
+      state[k].opened = [];
+      saveState();
+      renderUI();
+      showToast(`♻️ ${DECKS[k].name} direset dan dikocok ulang!`);
+      spawnConfetti();
+    });
+  }
+
+  // ---- SHUFFLE OVERLAY ----
+  function showShuffleOverlay(callback) {
+    const overlay = document.getElementById('shuffleOverlay');
+    overlay.classList.add('active');
+    setTimeout(() => {
+      callback();
+      overlay.classList.remove('active');
+    }, 1600);
+  }
+
+  // ---- RENDER UI ----
+  function renderUI() {
+    const list = cards();
+    const s = cur();
+    const total = list.length;
+    const opened = s.opened.length;
+    const remaining = s.deck.length;
+
+    const roomView = document.getElementById('roomView');
+    const statsBar = document.querySelector('.stats-bar');
+    if (roomView) roomView.hidden = !roomActive;
+    if (statsBar) statsBar.hidden = !roomActive;
+    document.body.classList.toggle('room-active', roomActive);
+
+    document.getElementById('deckLabel').textContent = 'Ambil Kartu · ' + DECKS[currentDeck].name;
+    const footerTotal = document.getElementById('footerTotal');
+    if (footerTotal) footerTotal.textContent = DECKS.deepTalk.cards.length.toLocaleString('id');
+
+    // Stats
+    document.getElementById('totalCount').textContent = total;
+    document.getElementById('remainCount').textContent = remaining;
+    document.getElementById('openedCount').textContent = opened;
+
+    // Progress
+    const pct = total ? Math.round((opened / total) * 100) : 0;
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+
+    // Deck badge
+    const badge = document.getElementById('deckBadge');
+    if (badge) badge.textContent = remaining.toLocaleString('id');
+
+    // Deck visual
+    const stackCards = document.querySelectorAll('.stack-card');
+    const topCard = document.getElementById('topCard');
+    const emptyMsg = document.getElementById('deckEmptyMsg');
+    const cardStack = document.getElementById('cardStack');
+
+    if (remaining === 0) {
+      topCard.style.display = 'none';
+      stackCards.forEach(c => c.style.display = 'none');
+      emptyMsg.style.display = 'flex';
+      cardStack.style.cursor = 'default';
+    } else {
+      topCard.style.display = 'block';
+      emptyMsg.style.display = 'none';
+      cardStack.style.cursor = 'pointer';
+      // Show fewer visual backs when less cards remain
+      stackCards.forEach((c, i) => {
+        c.style.display = remaining > (i + 1) ? 'block' : 'none';
+      });
+    }
+
+    // Opened cards list
+    const openedSection = document.getElementById('openedSection');
+    const openedGrid = document.getElementById('openedGrid');
+
+    if (opened > 0) {
+      openedSection.style.display = 'block';
+      openedGrid.innerHTML = '';
+      // Show in reverse (most recent first)
+      [...s.opened].reverse().forEach((idx, i) => {
+        const realNum = opened - i;
+        const card = list[idx];
+        const div = document.createElement('div');
+        div.className = 'opened-card-mini';
+        div.innerHTML = `<div class="opened-card-num">#${realNum} · ${escapeHTML(card.c)}</div>${escapeHTML(card.q)}`;
+        div.onclick = () => showActiveCard(realNum, idx);
+        openedGrid.appendChild(div);
+      });
+    } else {
+      openedSection.style.display = 'none';
+    }
+  }
+
+  // ---- TOGGLE OPENED GRID ----
+  function toggleOpened() {
+    const grid = document.getElementById('openedGrid');
+    const toggle = document.getElementById('openedToggle');
+    const collapsed = grid.classList.toggle('collapsed');
+    toggle.setAttribute('data-arrow', collapsed ? '▶' : '▼');
+  }
+
+  // ---- TOAST ----
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+
+  // ---- CONFETTI ----
+  function spawnConfetti() {
+    const container = document.getElementById('confettiContainer');
+    const colors = ['#C4956A','#B85C38','#E8C4B0','#7A9E7E','#3D405B','#D4A853'];
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        p.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+        p.style.animationDelay = '0s';
+        p.style.transform = `rotate(${Math.random() * 360}deg)`;
+        container.appendChild(p);
+        setTimeout(() => p.remove(), 4000);
+      }, i * 30);
+    }
+  }
+
+  // ---- PERSIST STATE ----
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ deck: state.deepTalk }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        if (data && data.deck) return data;
+      }
+
+      const legacyRaw = localStorage.getItem(DECK_STORAGE_KEY);
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        if (legacy && legacy.decks) {
+          const openedSet = new Set();
+          const deckSet = new Set();
+          for (const [key, source] of [['pertemanan', pertemananQuestions], ['perspektif', perspektifQuestions]]) {
+            const offset = key === 'perspektif' ? pertemananQuestions.length : 0;
+            const savedDeck = legacy.decks[key];
+            if (savedDeck && Array.isArray(savedDeck.opened)) {
+              savedDeck.opened.forEach(idx => {
+                if (idx >= 0 && idx < source.length) openedSet.add(offset + idx);
+              });
+            }
+            if (savedDeck && Array.isArray(savedDeck.deck)) {
+              savedDeck.deck.forEach(idx => {
+                if (idx >= 0 && idx < source.length) deckSet.add(offset + idx);
+              });
+            }
+          }
+          return { deck: { deck: [...deckSet].filter(idx => !openedSet.has(idx)), opened: [...openedSet] } };
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  // ---- KEYBOARD SHORTCUT ----
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeActiveCard();
+    }
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (e.target && e.target.tagName === 'BUTTON') return;   // biarkan tombol bekerja normal
+      if (!document.getElementById('activeCardWrapper').classList.contains('show')) {
+        e.preventDefault();
+        drawCard();
+      }
+    }
+  });
+
+  // ---- FLOATING PARTICLES ----
+  function spawnParticles() {
+    const colors = ['#C4956A33','#B85C3822','#7A9E7E22','#3D405B18','#D4A85322'];
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = 4 + Math.random() * 10;
+      p.style.cssText = `
+        width:${size}px; height:${size}px;
+        left:${Math.random() * 100}vw;
+        top:${80 + Math.random() * 20}vh;
+        background:${colors[Math.floor(Math.random() * colors.length)]};
+        animation-duration:${8 + Math.random() * 12}s;
+        animation-delay:${Math.random() * 10}s;
+      `;
+      document.body.appendChild(p);
+    }
+  }
+
+  // ---- START ----
+  init();
+  spawnParticles();
+</script>
+</body>
+</html>
